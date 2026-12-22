@@ -33,7 +33,7 @@ export default {async fetch(request,env){
   const image=typeof payload.image==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(payload.image)&&payload.image.length<1500000?payload.image:null;if(payload.image&&!image)return json({error:'Invalid or oversized image'},400);
   const input=[{role:'developer',content:system+(memories.length?'\nApproved memories:\n'+memories.map(m=>'- '+m).join('\n'):'\nNo memories approved for sharing.')},...history,{role:'user',content:image?[{type:'input_text',text:payload.message},{type:'input_image',image_url:image,detail:'low'}]:payload.message}];
   try{
-    const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Authorization':'Bearer '+env.OPENAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-4.1-mini',input,max_output_tokens:500,store:false})});
+    const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Authorization':'Bearer '+env.OPENAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-6-luna',reasoning:{effort:'none'},input,max_output_tokens:500,store:false})});
     if(!response.ok)return json({error:'AI provider unavailable'},502);
     const data=await response.json();
     const reply=(data.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n').trim();
